@@ -1,45 +1,30 @@
 name: "Send Today's Evening Daily Light out!"
 
 on:
-  # Run once per day at 14:23 UTC
   schedule:
-    - cron: '23 14 * * *'
-  # Allow manual trigger
+    - cron: '0 18 * * *'
+      timezone: 'Africa/Windhoek'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   send-daily-light-evening:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
-      - name: Show Python Version
-        run: python3 --version
+      - name: Check out witnesses
+        uses: actions/checkout@v7
 
-      - name: Install Python Dependencies
-        run: |
-          sudo python3 -m pip install --upgrade pip
-          sudo pip3 install telegram-send==0.25 python-telegram-bot==13.5
+      - name: Install Telegram sender
+        run: sudo "$(command -v pipx)" install --global telegram-send==0.39.2
 
-      - name: Setup gitHub User Details
-        uses: octoleo/git-user@v2
-        with:
-          gpg-key: ${{ secrets.GPG_KEY }}
-          gpg-user: ${{ secrets.GPG_USER }}
-          ssh-key: ${{ secrets.SSH_KEY }}
-          ssh-pub: ${{ secrets.SSH_PUB }}
-          git-user: ${{ secrets.GIT_USER }}
-          git-email: ${{ secrets.GIT_EMAIL }}
-
-      - name: Clone Master Repository
-        run: git clone git@github.com:trueChristian/witnesses.git witnesses
-
-      - name: Send Daily Light (Evening) To Telegram
+      - name: Send Evening Daily Light to Telegram
         env:
           BOT_CONF: ${{ secrets.TG_DAILYLIGHT_BOT_CONF }}
         run: |
-          cd witnesses
-          ./src/telegram.sh \
+          bash -e ./src/telegram.sh \
             --bot-conf "$BOT_CONF" \
             --message-url "https://raw.githubusercontent.com/trueChristian/daily-light/master/evening.html" \
             --format html
-
