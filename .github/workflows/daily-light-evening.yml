@@ -1,9 +1,6 @@
 name: "Send Today's Evening Daily Light out!"
 
 on:
-  schedule:
-    - cron: '0 18 * * *'
-      timezone: 'Africa/Windhoek'
   workflow_dispatch:
 
 permissions:
